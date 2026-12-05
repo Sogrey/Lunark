@@ -1,6 +1,6 @@
 # 开发进度日志
 
-> 对照仓库代码盘点。最近核对：**2026-10-31**。  
+> 对照仓库代码盘点。最近核对：**2026-12-05**。  
 > 四期后改进 backlog：[IMPROVEMENTS.md](./IMPROVEMENTS.md)。
 
 ## 总览
@@ -45,6 +45,9 @@
 | 布局精简 | ✅ | 仅 `StatusBar`（图标）；去中间工具栏 / `MenuChrome` |
 | 主题（内置 + 自定义 CSS） | ✅ | 菜单导入；`themes/examples`；配置目录 `themes/` |
 | 右键菜单 / 表格浮动条 | ✅ | `EditorContextMenu`、`TableToolbar`；多表 DOM 匹配 |
+| Tab 右键「打开所在目录」 | ✅ | `TabBar` + `revealItemInDir`；无磁盘路径时禁用 |
+| 双击 .md 启动 / 单实例 | ✅ | `single-instance` 转发 + `launch_file` 队列 + `fileAssociations` |
+| 划词语法糖稳定 | ✅ | `hybrid/inlineMarks`·`headings`；选区相交保持露出，正文不抖 |
 | 帮助（关于 / 快捷键） | ✅ | 菜单「帮助」· F1；`HelpDialog` |
 | 会话 / 最近打开 / 工作区搜索 | ✅ | `session` store、`GlobalSearchPanel` |
 | 应用图标（月刻） | ✅ | `app-icon.svg` → `tauri icon` |
@@ -180,3 +183,10 @@
 | 2026-11-01 | **I15**：Emoji 命令面板插入（精简词表） |
 | 2026-11-01 | **I16**：对齐容器 `::: align-left/center/right` |
 | 2026-11-01 | **I18**：标题自定义锚点 `{#id}` 与 TOC/预览对齐 |
+| 2026-12-05 | **Tab 右键「打开所在目录」**：资源管理器定位文件；菜单按实际高度钳制 |
+| 2026-12-05 | **双击 .md 打开文件 + 单实例**：`single-instance` 插件拦截二次启动→聚焦＋转发；Rust 侧入队并提前 grant scope；前端事件/聚焦兜底取用；安装包注册 `fileAssociations` |
+| 2026-12-05 | **划词/右键正文抖动修复**：mark 分隔符/标题 `#` 改为「选区相交保持露出」（对齐脚注策略）；右键在选区内不折叠选区 |
+| 2026-12-05 | **ACL 权限补全**：`take_launch_files` 权限定义——项目定义 `permissions/` 后自定义命令强制走 ACL，未授权即被拒（此前 `get_launch_file` 失效的根因） |
+| 2026-12-05 | release v0.1.9 |
+
+> AI生成

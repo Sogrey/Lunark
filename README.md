@@ -5,7 +5,7 @@
 > **一体化 WYSIWYG（二期）** → [docs/PHASE2-WYSIWYG.md](docs/PHASE2-WYSIWYG.md)  
 > **安全基线与主题生态（四期）** → [docs/PHASE4.md](docs/PHASE4.md)
 
-## 当前进度（2026-10-17）
+## 当前进度（2026-12-05）
 
 | 层级 | 状态 |
 |---|---|
@@ -23,16 +23,19 @@
 | 轻量单测（vitest） | ✅ |
 | Crepe 切 Tab 缓存 / 图床管理 UI | ✅ |
 | 四期桌面（安全 / 主题 / 口碑 / 差异化 + 余量） | ✅ |
+| 改进计划 I1–I18（预览 / 命令面板 / 主题包 / 净化） | ✅（I17 暂缓） |
 | 启动窗口尺寸恢复（无小窗跳变） | ✅ |
+| Tab 右键「打开所在目录」 | ✅ |
+| 单实例 + 双击 .md 直接打开（含安装包文件关联） | ✅ |
+| 划词/右键时语法糖稳定（正文不抖动） | ✅ |
 | 移动端壳 / Vim / 签名·公证 | ⏸ 预留 |
 
 详见 [PROGRESS](docs/PROGRESS.md) · [ROADMAP](docs/ROADMAP.md) · [PHASE2-WYSIWYG](docs/PHASE2-WYSIWYG.md) · [PHASE4](docs/PHASE4.md) · [IMPROVEMENTS](docs/IMPROVEMENTS.md)
 
 ### 建议下一步
 
-1. **手测**四期 + [QA-SMOKE](docs/QA-SMOKE.md)（启动尺寸、图床、切 Tab）
-2. **内测分发**：CI / NSIS Release
-3. **预留不动**：移动端壳（跨平台）；Vim；签名/公证（见 [PROGRESS](docs/PROGRESS.md)）
+1. **内测分发**：CI / NSIS Release（tag `v*` 触发三平台打包）
+2. **预留不动**：移动端壳（跨平台）；Vim；签名/公证（见 [PROGRESS](docs/PROGRESS.md)）
 
 ## 开发
 
@@ -72,6 +75,8 @@ pnpm tauri:build
 
 菜单：**文件 / 编辑 / 视图 / 主题 / 语言 / 帮助**（视图、主题、语言项带勾选；可「导入主题 CSS…」）。
 
+双击 `.md` 文件可直接唤起 Lunark 打开（安装包已注册文件关联）；应用已在运行时不会重复开新窗口，文件在原窗口中打开并置前。Tab 右键支持「打开所在目录」（资源管理器定位该文件）。
+
 语言：简体中文 / 繁體中文 / English / 한국어 / 日本語；写入 prefs，重启后保持。默认跟随系统语言（无法匹配时用简体中文）。
 
 自定义主题示例：[`themes/examples/`](themes/examples/)（`slate.css` / `paper.css` / `content-hooks.css`）。变量主题用 `[data-theme="custom"]`；内容钩子可写 `#write` / `.md-fences` 等。可选文件头：
@@ -84,3 +89,5 @@ pnpm tauri:build
 ## 文档
 
 - [PROGRESS](docs/PROGRESS.md) · [ROADMAP](docs/ROADMAP.md) · [PRD](docs/PRD.md) · [PHASE2-WYSIWYG](docs/PHASE2-WYSIWYG.md) · [PHASE4](docs/PHASE4.md) · [IMPROVEMENTS](docs/IMPROVEMENTS.md) · [QA-SMOKE](docs/QA-SMOKE.md)
+
+> AI生成
