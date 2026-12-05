@@ -188,6 +188,7 @@ const ja: MessageSchema = {
     closeTabsToRight: "右側を閉じる",
     closeOtherTabs: "他を閉じる",
     closeAllTabs: "すべて閉じる",
+    openInFolder: "フォルダーを開く",
     previewEmpty: "Markdown の入力を開始…",
     imageLightbox: "画像プレビュー",
     noMdInFolder: "このフォルダーに Markdown ファイルはありません。",

@@ -8,8 +8,11 @@ import {
   watch,
 } from "vue";
 import { useI18n } from "vue-i18n";
+import { ElMessage } from "element-plus";
 import { useTabsStore } from "@/stores/tabs";
 import { useDocumentActions } from "@/composables/useDocumentActions";
+import { revealItemInDir } from "@tauri-apps/plugin-opener";
+import { isTauri } from "@tauri-apps/api/core";
 
 const { t } = useI18n();
 const tabs = useTabsStore();
@@ -30,6 +33,7 @@ const menuOpen = ref(false);
 const menuX = ref(0);
 const menuY = ref(0);
 const menuTabId = ref<string | null>(null);
+const menuRef = ref<HTMLElement | null>(null);
 
 const SCROLL_STEP = 160;
 
@@ -50,6 +54,14 @@ const canCloseRight = computed(
 
 const canCloseOthers = computed(() => tabs.tabs.length > 1);
 
+/** 当前右键标签对应的磁盘路径；未保存 / Welcome 标签为 null */
+const revealPath = computed(() => {
+  const tab = tabs.tabs.find((item) => item.id === menuTabId.value);
+  return tab?.path ?? null;
+});
+
+const canReveal = computed(() => !!revealPath.value && isTauri());
+
 function onSelect(id: string) {
   tabs.activate(id);
 }
@@ -66,21 +78,25 @@ function closeMenu() {
 
 function placeMenu(clientX: number, clientY: number) {
   const pad = 8;
-  const mw = 200;
-  const mh = 160;
+  // 按真实渲染尺寸钳制，避免菜单项增加后被裁到视口外
+  const mw = menuRef.value?.offsetWidth ?? 200;
+  const mh = menuRef.value?.offsetHeight ?? 200;
   menuX.value = Math.min(clientX, window.innerWidth - mw - pad);
   menuY.value = Math.min(clientY, window.innerHeight - mh - pad);
   menuX.value = Math.max(pad, menuX.value);
   menuY.value = Math.max(pad, menuY.value);
 }
 
-function onTabContextMenu(e: MouseEvent, id: string) {
+async function onTabContextMenu(e: MouseEvent, id: string) {
   e.preventDefault();
   e.stopPropagation();
   tabs.activate(id);
   menuTabId.value = id;
-  placeMenu(e.clientX, e.clientY);
+  menuX.value = e.clientX;
+  menuY.value = e.clientY;
   menuOpen.value = true;
+  await nextTick();
+  placeMenu(e.clientX, e.clientY);
 }
 
 async function runMenu(action: (id: string) => Promise<void> | void) {
@@ -88,6 +104,17 @@ async function runMenu(action: (id: string) => Promise<void> | void) {
   closeMenu();
   if (!id) return;
   await action(id);
+}
+
+/** 在资源管理器中显示该文件所在目录（仅已保存到磁盘的文档可用） */
+function openInFolder(id: string) {
+  const tab = tabs.tabs.find((item) => item.id === id);
+  const path = tab?.path;
+  if (!path || !isTauri()) return;
+  void revealItemInDir(path).catch((e: unknown) => {
+    console.warn("[lunark] reveal in folder failed", e);
+    ElMessage.error(t("msg.cannotOpen", { path }));
+  });
 }
 
 /** 双击标签栏空白 = 新建（对标常见编辑器） */
@@ -278,11 +305,22 @@ watch(
   <Teleport to="body">
     <div
       v-if="menuOpen && menuTabId"
+      ref="menuRef"
       class="tab-ctx-menu"
       :style="menuStyle"
       role="menu"
       @contextmenu.prevent
     >
+      <button
+        type="button"
+        class="row"
+        role="menuitem"
+        :disabled="!canReveal"
+        @click="runMenu(openInFolder)"
+      >
+        {{ t("editor.openInFolder") }}
+      </button>
+      <div class="divider" />
       <button
         type="button"
         class="row"

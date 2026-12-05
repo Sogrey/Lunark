@@ -185,6 +185,7 @@ const zhTW: MessageSchema = {
     closeTabsToRight: "關閉右側分頁",
     closeOtherTabs: "關閉其他分頁",
     closeAllTabs: "全部關閉",
+    openInFolder: "開啟所在資料夾",
     previewEmpty: "開始輸入 Markdown…",
     imageLightbox: "圖片預覽",
     noMdInFolder: "此資料夾下沒有 Markdown 檔案。",

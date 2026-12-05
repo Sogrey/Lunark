@@ -185,6 +185,7 @@ const zhCN: MessageSchema = {
     closeTabsToRight: "关闭右侧标签",
     closeOtherTabs: "关闭其他标签",
     closeAllTabs: "关闭全部",
+    openInFolder: "打开所在目录",
     previewEmpty: "开始输入 Markdown…",
     imageLightbox: "图片预览",
     noMdInFolder: "此文件夹下没有 Markdown 文件。",

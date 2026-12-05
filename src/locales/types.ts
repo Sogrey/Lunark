@@ -178,6 +178,7 @@ export type MessageSchema = {
     closeTabsToRight: string;
     closeOtherTabs: string;
     closeAllTabs: string;
+    openInFolder: string;
     previewEmpty: string;
     imageLightbox: string;
     noMdInFolder: string;

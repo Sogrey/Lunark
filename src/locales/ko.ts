@@ -188,6 +188,7 @@ const ko: MessageSchema = {
     closeTabsToRight: "오른쪽 탭 닫기",
     closeOtherTabs: "다른 탭 닫기",
     closeAllTabs: "모두 닫기",
+    openInFolder: "폴더 열기",
     previewEmpty: "Markdown 입력을 시작하세요…",
     imageLightbox: "이미지 미리보기",
     noMdInFolder: "이 폴더에 Markdown 파일이 없습니다.",
