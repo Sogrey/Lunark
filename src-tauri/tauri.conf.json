@@ -62,6 +62,14 @@
       "appimage",
       "deb"
     ],
+    "fileAssociations": [
+      {
+        "name": "Lunark Markdown",
+        "ext": ["md", "markdown", "mdown", "mkd"],
+        "description": "Markdown Document",
+        "role": "Editor"
+      }
+    ],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

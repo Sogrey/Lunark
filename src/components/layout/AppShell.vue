@@ -14,7 +14,8 @@ import CommandPalette from "@/components/layout/CommandPalette.vue";
 import TitleBar from "@/components/layout/TitleBar.vue";
 import { useEditorStore } from "@/stores/editor";
 import { useWorkspaceStore } from "@/stores/workspace";
-import { isTauri } from "@tauri-apps/api/core";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import {
   notifyPrefsRestored,
   usePrefsPersistence,
@@ -25,11 +26,33 @@ import { useWindowLifecycle } from "@/composables/useWindowLifecycle";
 import { useExternalFileWatch } from "@/composables/useExternalFileWatch";
 import { useMenuBridge } from "@/composables/useMenuBridge";
 import { setupAppMenu } from "@/lib/appMenu";
+import { useDocumentActions } from "@/composables/useDocumentActions";
+
+/** 取走全部待打开的外部启动文件（清空；双击 .md 启动 / 运行中双击转发） */
+async function takeLaunchFiles(): Promise<string[]> {
+  if (!isTauri()) return [];
+  try {
+    return (await invoke<string[]>("take_launch_files")) ?? [];
+  } catch {
+    return [];
+  }
+}
+
+/** 打开全部待打开的外部启动文件 */
+async function openLaunchFiles() {
+  for (const path of await takeLaunchFiles()) {
+    await openPathInTab(path);
+  }
+}
+
+let unlistenLaunchFile: UnlistenFn | null = null;
+let unlistenWindowFocus: UnlistenFn | null = null;
 
 const workspace = useWorkspaceStore();
 const editor = useEditorStore();
 const prefs = usePrefsPersistence();
 const windowLife = useWindowLifecycle();
+const { openPathInTab } = useDocumentActions();
 useExternalFileWatch();
 useMenuBridge();
 
@@ -62,6 +85,20 @@ onMounted(() => {
       restoredWorkspace = restored.restoredWorkspace;
       restoredTabs = restored.restoredTabs;
       await setupAppMenu();
+
+      // 外部文件启动：
+      // 1) 双击 .md 文件启动（setup 捕获 argv）；
+      // 2) 已运行时双击 .md → 单实例转发（lunark://launch-file 事件）；
+      // 3) 事件错过时窗口聚焦兜底再取一次
+      if (isTauri()) {
+        unlistenLaunchFile = await listen("lunark://launch-file", () => {
+          void openLaunchFiles();
+        });
+        unlistenWindowFocus = await listen("tauri://focus", () => {
+          void openLaunchFiles();
+        });
+      }
+      await openLaunchFiles();
     } catch (e) {
       console.warn("[lunark] AppShell bootstrap failed", e);
     } finally {
@@ -75,6 +112,10 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  unlistenLaunchFile?.();
+  unlistenLaunchFile = null;
+  unlistenWindowFocus?.();
+  unlistenWindowFocus = null;
   windowLife.dispose();
   prefs.dispose();
 });

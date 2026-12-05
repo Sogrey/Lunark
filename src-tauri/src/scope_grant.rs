@@ -40,8 +40,8 @@ fn grant_file(app: &tauri::AppHandle, file: &Path) -> Result<(), String> {
     Ok(())
 }
 
-#[tauri::command]
-pub fn grant_user_path(app: tauri::AppHandle, path: String) -> Result<(), String> {
+/// 授权给定绝对路径（目录则递归；文件则连同所在目录），供命令与其他模块复用。
+pub fn grant(app: &tauri::AppHandle, path: &str) -> Result<(), String> {
     let path = PathBuf::from(path.trim());
     if path.as_os_str().is_empty() {
         return Err("empty path".into());
@@ -51,13 +51,18 @@ pub fn grant_user_path(app: tauri::AppHandle, path: String) -> Result<(), String
     }
 
     if path.is_dir() {
-        return grant_dir(&app, &path);
+        return grant_dir(app, &path);
     }
 
     if let Some(parent) = path.parent() {
         if parent.is_dir() && normal_components(parent) > 0 {
-            grant_dir(&app, parent)?;
+            grant_dir(app, parent)?;
         }
     }
-    grant_file(&app, &path)
+    grant_file(app, &path)
+}
+
+#[tauri::command]
+pub fn grant_user_path(app: tauri::AppHandle, path: String) -> Result<(), String> {
+    grant(&app, &path)
 }

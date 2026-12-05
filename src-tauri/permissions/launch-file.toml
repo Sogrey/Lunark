@@ -1,0 +1,4 @@
+[[permission]]
+identifier = "allow-take-launch-files"
+description = "允许前端取走外部启动（双击 .md / 单实例转发）待打开的文件列表"
+commands.allow = ["take_launch_files"]

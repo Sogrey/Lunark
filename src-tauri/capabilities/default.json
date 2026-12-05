@@ -42,6 +42,7 @@
     "allow-grant-user-path",
     "allow-set-window-material",
     "allow-git-file-log",
+    "allow-take-launch-files",
     {
       "identifier": "fs:scope",
       "allow": [
