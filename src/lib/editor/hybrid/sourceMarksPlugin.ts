@@ -123,6 +123,24 @@ export function lunarkHybridSourceMarks() {
         },
         handleDOMEvents: {
           mousedown(view, event) {
+            // 右键落在已有选区内：保持选区不被折叠成光标。
+            // 否则语法糖分隔符会在菜单弹出的瞬间出现/消失，正文重排「抖一下」，
+            // 且菜单里的剪切/复制上下文也会丢失。
+            // （不影响右键菜单本身：contextmenu 事件照常派发）
+            if (event.button === 2 && !view.state.selection.empty) {
+              const hit = view.posAtCoords({
+                left: event.clientX,
+                top: event.clientY,
+              });
+              if (
+                hit &&
+                hit.pos >= view.state.selection.from &&
+                hit.pos <= view.state.selection.to
+              ) {
+                event.preventDefault();
+                return true;
+              }
+            }
             return handleFootnoteSupMouseDown(view, event);
           },
         },
